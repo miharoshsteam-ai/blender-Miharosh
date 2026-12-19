@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blender Miharosh — Уроки на русском</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050505;--bg-card:#0b0b0c;--bg-card-hover:#111113;--border:#1e1e22;--border-hover:#33333a;
+  --text:#fff;--text-sec:#9ca3af;--text-muted:#6b7280;--radius:16px;--max:1240px;
+
+  /* Палитра GTA 6 */
+  --gta-pink:#ff3d9a;
+  --gta-magenta:#d946ef;
+  --gta-purple:#8b5cf6;
+  --gta-blue:#38bdf8;
+  --gta-gradient:linear-gradient(135deg,#ff3d9a 0%,#d946ef 50%,#8b5cf6 100%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{
+  background-color:var(--bg);
+  /* Статичный прежний фон (тёмный + сетка) */
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(255,255,255,.045) 0%, transparent 55%),
+    linear-gradient(rgba(255,255,255,.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.015) 1px, transparent 1px);
+  background-size:100% 100%,64px 64px,64px 64px;
+  min-height:100vh;overflow-x:hidden;
+  position:relative;
+}
+
+/* === Анимированный фоновый слой (GTA 6 неон, мягко) === */
+.bg-animated{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+}
+.bg-animated .orb{
+  position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;
+  will-change:transform, opacity;
+}
+.bg-animated .orb-1{
+  width:520px;height:520px;left:-120px;top:-80px;
+  background:radial-gradient(circle, rgba(255,61,154,.55) 0%, rgba(255,61,154,0) 70%);
+  animation:float1 16s ease-in-out infinite alternate;
+}
+.bg-animated .orb-2{
+  width:600px;height:600px;right:-160px;top:15%;
+  background:radial-gradient(circle, rgba(139,92,246,.5) 0%, rgba(139,92,246,0) 70%);
+  animation:float2 20s ease-in-out infinite alternate;
+}
+.bg-animated .orb-3{
+  width:460px;height:460px;left:35%;bottom:-160px;
+  background:radial-gradient(circle, rgba(217,70,239,.4) 0%, rgba(217,70,239,0) 70%);
+  animation:float3 18s ease-in-out infinite alternate;
+}
+.bg-animated .grid-move{
+  position:absolute;inset:-64px;
+  background-image:
+    linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px);
+  background-size:64px 64px;
+  animation:gridSlide 24s linear infinite;
+  opacity:.6;
+}
+@keyframes float1{
+  0%{transform:translate(0,0) scale(1);}
+  100%{transform:translate(120px,80px) scale(1.15);}
+}
+@keyframes float2{
+  0%{transform:translate(0,0) scale(1);}
+  100%{transform:translate(-140px,90px) scale(1.2);}
+}
+@keyframes float3{
+  0%{transform:translate(0,0) scale(1);}
+  100%{transform:translate(80px,-100px) scale(1.1);}
+}
+@keyframes gridSlide{
+  0%{transform:translate(0,0);}
+  100%{transform:translate(64px,64px);}
+}
+@media (prefers-reduced-motion: reduce){
+  .bg-animated .orb, .bg-animated .grid-move{animation:none;}
+}
+
+/* Контент поверх фона */
+.navbar, main, footer{position:relative;z-index:1;}
+.navbar{position:sticky;top:0;z-index:1000;backdrop-filter:blur(16px);background:rgba(5,5,5,.82);border-bottom:1px solid rgba(255,255,255,.06)}
+.navbar-inner{max-width:var(--max);margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;letter-spacing:-.02em;cursor:pointer}
+
+/* Иконка B — больше + чистый градиент GTA 6 (розовый / фуксия / фиолетовый, без оранжевого) */
+.brand-icon{
+  width:42px;height:42px;border-radius:12px;
+  background:linear-gradient(135deg,#ff3d9a 0%,#d946ef 48%,#8b5cf6 100%);
+  display:grid;place-items:center;
+  box-shadow:0 0 22px rgba(255,61,154,.5), 0 0 42px rgba(139,92,246,.35), inset 0 1px 0 rgba(255,255,255,.28);
+  font-size:22px;font-weight:900;color:#fff;
+  text-shadow:0 2px 8px rgba(139,92,246,.65);
+  transition:.25s ease;
+}
+.brand:hover .brand-icon{
+  transform:scale(1.06);
+  box-shadow:0 0 30px rgba(255,61,154,.7), 0 0 55px rgba(139,92,246,.5), inset 0 1px 0 rgba(255,255,255,.35);
+}
+
+.nav-pills{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);padding:4px;border-radius:999px}
+.nav-pill{padding:6px 14px;border-radius:999px;font-size:13px;font-weight:500;color:var(--text-sec);transition:.2s;cursor:pointer;white-space:nowrap}
+.nav-pill:hover{color:#fff;background:rgba(255,61,154,.12)}
+.nav-pill.active{
+  background:var(--gta-gradient);
+  color:#fff;
+  box-shadow:0 0 16px rgba(255,61,154,.35);
+}
+.btn-top{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:13px;font-weight:500;cursor:pointer;transition:.2s}
+.btn-top:hover{background:rgba(255,61,154,.15);border-color:rgba(255,61,154,.4)}
+
+.container{max-width:var(--max);margin:0 auto;padding:0 24px}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--text-muted);margin-bottom:16px}
+.hero{padding:72px 0 48px;text-align:center}
+.hero h1{
+  font-size:clamp(36px,6vw,64px);font-weight:700;letter-spacing:-.03em;line-height:1.08;margin-bottom:18px;
+  background:linear-gradient(180deg,#ffffff 0%,#ff9ad5 55%,#a78bfa 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero p{max-width:660px;margin:0 auto 24px;color:var(--text-sec);font-size:16px}
+.support-badge{
+  display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;
+  background:rgba(139,92,246,.08);border:1px solid rgba(255,61,154,.25);
+  font-size:12.5px;color:#e9d5ff;margin-bottom:36px;
+}
+
+.stepper{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:42px;flex-wrap:wrap}
+.step-item{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-muted)}
+.step-item.active{color:#fff;font-weight:500}
+.step-num{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--text-sec)}
+.step-item.active .step-num{
+  background:var(--gta-gradient);
+  color:#fff;border-color:transparent;
+  box-shadow:0 0 12px rgba(255,61,154,.5);
+}
+.step-line{width:64px;height:1px;background:rgba(255,255,255,.1)}
+
+.compare-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-bottom:72px}
+.card{position:relative;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:28px 26px 24px;display:flex;flex-direction:column;transition:.25s;overflow:hidden}
+.card:hover{background:var(--bg-card-hover);border-color:var(--border-hover);transform:translateY(-2px)}
+.card.featured{
+  border-color:rgba(255,61,154,.45);
+  box-shadow:0 0 0 1px rgba(255,61,154,.12), 0 12px 40px rgba(139,92,246,.18);
+}
+.badge-rec{
+  position:absolute;top:18px;right:18px;
+  background:var(--gta-gradient);color:#fff;
+  font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;
+  box-shadow:0 0 14px rgba(255,61,154,.45);
+}
+.card-icon{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);display:grid;place-items:center;font-size:22px;margin-bottom:18px}
+.card h3{font-size:20px;font-weight:600;margin-bottom:8px}
+.card-desc{font-size:13.5px;color:var(--text-sec);margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.06);line-height:1.55}
+.feature-list{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.feature-list li{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--text-sec)}
+.feature-list li::before{content:'✓';font-weight:600;font-size:12px;color:var(--gta-pink)}
+.btn-download{width:100%;padding:12px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#fff;font-size:13.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s;margin-top:auto}
+.btn-download:hover{background:rgba(255,61,154,.12);border-color:rgba(255,61,154,.35)}
+.card.featured .btn-download{
+  background:var(--gta-gradient);color:#fff;border-color:transparent;
+  box-shadow:0 0 18px rgba(255,61,154,.3);
+}
+.card.featured .btn-download:hover{
+  background:linear-gradient(135deg,#ff5ba8 0%,#e45cff 50%,#9d71ff 100%);
+}
+.card-footnote{text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:12px}
+
+.section{padding:64px 0;border-top:1px solid rgba(255,255,255,.06)}
+.section-header{text-align:center;margin-bottom:40px}
+.section-header h2{font-size:clamp(26px,4vw,40px);font-weight:700;letter-spacing:-.025em;margin-bottom:10px}
+.section-header p{color:var(--text-sec);font-size:15px;max-width:600px;margin:0 auto}
+
+.search-wrap{max-width:480px;margin:0 auto 28px;position:relative}
+.search-input{width:100%;padding:12px 16px 12px 42px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#fff;font-size:14px;outline:none;transition:.2s}
+.search-input:focus{border-color:rgba(255,61,154,.55);background:rgba(255,61,154,.05);box-shadow:0 0 0 3px rgba(255,61,154,.12)}
+.search-icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--text-muted)}
+.filter-bar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:32px}
+.filter-btn{padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);color:var(--text-sec);font-size:13px;font-weight:500;cursor:pointer;transition:.2s}
+.filter-btn:hover{color:#fff;border-color:rgba(255,61,154,.4)}
+.filter-btn.active{
+  background:var(--gta-gradient);
+  color:#fff;border-color:transparent;font-weight:600;
+  box-shadow:0 0 16px rgba(255,61,154,.35);
+}
+
+.lessons-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.lesson-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;display:flex;flex-direction:column;transition:.22s;cursor:pointer;position:relative}
+.lesson-card:hover{
+  background:var(--bg-card-hover);
+  border-color:rgba(255,61,154,.4);
+  transform:translateY(-2px);
+  box-shadow:0 8px 30px rgba(139,92,246,.15);
+}
+.lesson-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-muted);margin-bottom:8px}
+.lesson-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:8px;flex-wrap:wrap}
+.lesson-tag{font-family:'JetBrains Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;padding:4px 9px;border-radius:6px;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.25);color:#d8b4fe}
+.lesson-level{font-size:11.5px;color:var(--text-muted)}
+.lesson-card h4{font-size:17px;font-weight:600;margin-bottom:8px;line-height:1.3}
+.lesson-card p{font-size:13.5px;color:var(--text-sec);margin-bottom:16px;flex:1}
+.lesson-time{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.time-pill{font-family:'JetBrains Mono',monospace;font-size:11px;padding:4px 8px;border-radius:6px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);color:var(--text-sec)}
+.time-pill.learn{color:#fbcfe8;border-color:rgba(255,61,154,.35);background:rgba(255,61,154,.08)}
+.lesson-footer{display:flex;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid rgba(255,255,255,.06);font-size:12.5px;color:var(--text-muted)}
+.lesson-open{color:#ff9ad5;font-weight:500}
+.lesson-card.completed{
+  border-color:rgba(255,61,154,.55);
+  box-shadow:0 0 18px rgba(255,61,154,.12);
+}
+.lesson-card.completed::after{content:'✓ Пройден';position:absolute;top:14px;right:14px;font-size:10.5px;color:#ff9ad5;font-weight:600}
+
+.lesson-page{padding:48px 0 80px}
+.back-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);font-size:13px;cursor:pointer;margin-bottom:24px;transition:.2s}
+.back-btn:hover{background:rgba(255,61,154,.12);border-color:rgba(255,61,154,.4)}
+.lesson-header h1{font-size:clamp(28px,4vw,44px);font-weight:700;letter-spacing:-.02em;margin:10px 0 14px}
+.lesson-header .meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--text-sec);font-size:13.5px;margin-bottom:18px}
+.video-stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+.video-stats .time-pill{font-size:12.5px;padding:7px 12px}
+.video-cta{
+  display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:12px;
+  background:var(--gta-gradient);color:#fff;font-weight:600;font-size:14px;margin-bottom:32px;border:none;cursor:pointer;
+  box-shadow:0 0 22px rgba(255,61,154,.35);
+  transition:.2s;
+}
+.video-cta:hover{box-shadow:0 0 30px rgba(255,61,154,.55);transform:translateY(-1px)}
+.step-block{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:20px}
+.step-block h3{font-size:18px;font-weight:600;margin-bottom:10px}
+.step-block p{color:var(--text-sec);font-size:14.5px;line-height:1.65;margin-bottom:14px}
+.step-block ul{padding-left:20px;color:var(--text-sec);font-size:14px;line-height:1.7;margin-bottom:14px}
+.code-block{background:#050505;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:14px 16px;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#d1d5db;overflow-x:auto;margin:12px 0;white-space:pre-wrap}
+
+.hotkeys-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.hotkey-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;font-size:13.5px;cursor:pointer;transition:.2s}
+.hotkey-row:hover{background:var(--bg-card-hover);border-color:rgba(255,61,154,.4);transform:translateY(-1px)}
+.hotkey-row span{color:var(--text-sec)}
+.kbd{font-family:'JetBrains Mono',monospace;font-size:11.5px;padding:4px 9px;border-radius:6px;background:rgba(139,92,246,.15);border:1px solid rgba(139,92,246,.35);color:#e9d5ff}
+
+footer{border-top:1px solid rgba(255,255,255,.06);padding:48px 0 40px;text-align:center;color:var(--text-muted);font-size:13px}
+footer .footer-links{display:flex;justify-content:center;gap:24px;margin-bottom:16px;flex-wrap:wrap}
+footer a:hover{color:#ff9ad5}
+
+.auth-banner{max-width:960px;margin:0 auto 32px;padding:20px 24px;border-radius:var(--radius);background:rgba(139,92,246,.06);border:1px solid rgba(255,61,154,.25);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;text-align:left}
+.auth-banner h4{font-size:15px;font-weight:600;margin-bottom:4px}
+.auth-banner p{font-size:13px;color:var(--text-sec);margin:0}
+.auth-banner-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn-sm{padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#fff;transition:.2s}
+.btn-sm:hover{background:rgba(255,61,154,.15);border-color:rgba(255,61,154,.4)}
+.btn-sm.primary{background:var(--gta-gradient);color:#fff;border-color:transparent;box-shadow:0 0 14px rgba(255,61,154,.35)}
+.btn-sm.primary:hover{filter:brightness(1.1)}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);z-index:3000;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{
+  background:#0c0c0e;border:1px solid rgba(255,61,154,.35);border-radius:20px;
+  max-width:460px;width:100%;padding:28px;position:relative;
+  box-shadow:0 30px 80px rgba(0,0,0,.8), 0 0 40px rgba(139,92,246,.15);
+}
+.modal h3{font-size:20px;font-weight:700;margin-bottom:6px}
+.modal p.sub{font-size:13px;color:var(--text-sec);margin-bottom:18px}
+.modal-close{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;cursor:pointer;font-size:16px;display:grid;place-items:center}
+.modal-close:hover{background:rgba(255,61,154,.2)}
+.form-row{margin-bottom:14px}
+.form-row label{display:block;font-size:12.5px;color:var(--text-sec);margin-bottom:6px}
+.form-input{width:100%;padding:11px 14px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:14px;outline:none}
+.form-input:focus{border-color:rgba(255,61,154,.55)}
+.form-error{color:#f87171;font-size:12.5px;margin-bottom:10px;display:none}
+.modal-actions{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.modal-switch{text-align:center;font-size:12.5px;color:var(--text-sec);margin-top:14px}
+.modal-switch a{color:#ff9ad5;cursor:pointer;text-decoration:underline}
+
+.floating-panel{
+  position:fixed;right:24px;bottom:24px;z-index:2500;width:320px;max-width:calc(100vw - 32px);
+  background:#0c0c0e;border:1px solid rgba(255,61,154,.45);border-radius:16px;padding:18px;
+  box-shadow:0 20px 60px rgba(0,0,0,.75), 0 0 26px rgba(139,92,246,.18);display:none;
+}
+.floating-panel.open{display:block}
+.floating-panel .fp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.floating-panel .fp-title{font-size:12px;color:#ff9ad5;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.12em}
+.floating-panel .fp-close{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:16px}
+.floating-panel h4{font-size:15px;font-weight:600;margin-bottom:6px;line-height:1.35}
+.floating-panel p{font-size:12.5px;color:var(--text-sec);margin-bottom:14px}
+.fp-actions{display:flex;flex-direction:column;gap:8px}
+
+.hk-detail .hk-big{
+  font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;
+  padding:8px 14px;border-radius:10px;
+  background:rgba(139,92,246,.12);border:1px solid rgba(255,61,154,.4);
+  color:#fff;display:inline-block;margin-bottom:14px;
+  box-shadow:0 0 14px rgba(255,61,154,.25);
+}
+.hk-detail p{font-size:14px;color:var(--text-sec);line-height:1.65;margin-bottom:12px}
+.hk-detail .hk-meta{font-size:12.5px;color:var(--text-muted);margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.06)}
+
+@media(max-width:1024px){.compare-grid,.lessons-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){.compare-grid,.lessons-grid,.hotkeys-grid{grid-template-columns:1fr}.nav-pills{display:none}.step-line{width:28px}.floating-panel{right:16px;bottom:16px}}
+</style>
+</head>
+<body>
+
+<!-- Анимированный фоновый слой -->
+<div class="bg-animated" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="grid-move"></div>
+</div>
+
+<header class="navbar">
+  <div class="navbar-inner">
+    <div class="brand" onclick="goHome()">
+      <span class="brand-icon">B</span>
+      <span>Blender Miharosh</span>
+    </div>
+    <nav class="nav-pills">
+      <a class="nav-pill active" onclick="goHome()">Главная</a>
+      <a class="nav-pill" onclick="scrollToId('lessons')">Все уроки</a>
+      <a class="nav-pill" onclick="scrollToId('hotkeys')">Хоткеи</a>
+      <a class="nav-pill" onclick="scrollToId('start')">Скачать</a>
+    </nav>
+    <div id="navAuthArea"></div>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer>
+  <div class="container">
+    <div class="footer-links">
+      <a onclick="goHome()">Главная</a>
+      <a onclick="scrollToId('lessons')">Уроки</a>
+      <a onclick="scrollToId('hotkeys')">Хоткеи</a>
+      <a href="https://docs.blender.org/" target="_blank" rel="noopener noreferrer">Документация Blender</a>
+      <a href="https://www.youtube.com/playlist?list=PLkxXQ3ugQK2PEUO9a2_FZMmXGXy83P4XN" target="_blank" rel="noopener noreferrer">Плейлист на YouTube</a>
+    </div>
+    <div>© Blender Miharosh — Уроки на русском</div>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAuthModal()">✕</button>
+    <div id="authModalContent"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="hotkeyModal">
+  <div class="modal hk-detail">
+    <button class="modal-close" onclick="closeHotkeyModal()">✕</button>
+    <div id="hotkeyModalContent"></div>
+  </div>
+</div>
+
+<div class="floating-panel" id="floatingPanel"></div>
+
+<script>
+function openExternal(url){
+  var w = window.open(url, '_blank', 'noopener,noreferrer');
+  if(!w){
+    var a = document.createElement('a');
+    a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+}
+
+function hashStr(s){
+  var h = 0;
+  for(var i=0;i<s.length;i++){ h = ((h<<5) - h) + s.charCodeAt(i); h |= 0; }
+  return 'h' + Math.abs(h).toString(36);
+}
+
+var LS_USERS = 'b300_users_v2';
+var LS_SESSION = 'b300_session_v2';
+
+function loadJSON(key, fallback){ try{ var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }catch(e){ return fallback; } }
+function saveJSON(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+function getUsers(){ return loadJSON(LS_USERS, {}); }
+function saveUsers(u){ saveJSON(LS_USERS, u); }
+function getSession(){ try{ return localStorage.getItem(LS_SESSION) || ''; }catch(e){ return ''; } }
+function setSession(username){ try{ if(username) localStorage.setItem(LS_SESSION, username); else localStorage.removeItem(LS_SESSION); }catch(e){} }
+function getCurrentUser(){
+  var s = getSession(); if(!s) return null;
+  var users = getUsers();
+  if(users[s]) return { username: s, progress: users[s].progress || { last: null, completed: [] } };
+  return null;
+}
+function registerUser(username, password){
+  username = (username||'').trim();
+  if(username.length < 2) return 'Имя пользователя должно быть минимум 2 символа';
+  if(password.length < 4) return 'Пароль должен быть минимум 4 символа';
+  var users = getUsers();
+  if(users[username]) return 'Пользователь с таким именем уже существует';
+  users[username] = { pass: hashStr(password), progress: { last: null, completed: [] }, created: Date.now() };
+  saveUsers(users); setSession(username); return null;
+}
+function loginUser(username, password){
+  username = (username||'').trim();
+  var users = getUsers();
+  if(!users[username]) return 'Пользователь не найден';
+  if(users[username].pass !== hashStr(password)) return 'Неверный пароль';
+  setSession(username); return null;
+}
+function logoutUser(){ setSession(''); hideFloatingPanel(); updateNavAuth(); renderHome(); }
+function updateUserProgress(lessonId){
+  var user = getCurrentUser(); if(!user) return;
+  var users = getUsers(); var u = users[user.username]; if(!u) return;
+  if(!u.progress) u.progress = { last: null, completed: [] };
+  u.progress.last = lessonId;
+  if(u.progress.completed.indexOf(lessonId) === -1) u.progress.completed.push(lessonId);
+  saveUsers(users);
+}
+
+function parseDur(str){
+  var parts = str.split(':').map(Number);
+  if(parts.length === 2) return parts[0]*60 + parts[1];
+  if(parts.length === 3) return parts[0]*3600 + parts[1]*60 + parts[2];
+  return 0;
+}
+function formatDur(sec){
+  sec = Math.round(sec);
+  var h = Math.floor(sec / 3600);
+  var m = Math.floor((sec % 3600) / 60);
+  if(h > 0) return h + ' ч ' + (m < 10 ? '0' + m : m) + ' мин';
+  return m + ' мин';
+}
+function getLearnRange(videoDurStr){
+  var sec = parseDur(videoDurStr);
+  return formatDur(sec * 2) + ' – ' + formatDur(sec * 2.5);
+}
+
+/* ===== СПИСОК УРОКОВ ===== */
+const RAW_LESSONS = [
+  {t:'Знакомство с Blender: интерфейс и первые шаги', d:'12:06', u:'https://youtu.be/ryq4Vj7G5NA'},
+  {t:'Основы работы с объектами и инструментами', d:'13:02', u:'https://youtu.be/e4UWoJZ4nQk'},
+  {t:'Трансформации и работа с объектами', d:'10:42', u:'https://youtu.be/uqek_3aXdDk'},
+  {t:'Режимы редактирования и модификаторы', d:'11:40', u:'https://youtu.be/qNlIaYTETfU'},
+  {t:'Продолжение основ моделирования', d:'17:41', u:'https://youtu.be/6TbF_cobPEA'},
+  {t:'Практика создания простых объектов', d:'10:06', u:'https://youtu.be/8nuvW1s5rH4'},
+  {t:'Завершение первого уровня курса', d:'11:17', u:'https://youtu.be/uVaTy2RwsTk'},
+  {t:'Переход на второй уровень: сложные техники', d:'11:22', u:'https://youtu.be/Y_kWhAQHN6g'},
+  {t:'Низкополигональное моделирование животных', d:'13:51', u:'https://youtu.be/bnS3Hbmchg8'},
+  {t:'Основы моделирования: как создать что угодно', d:'6:43', u:'https://youtu.be/h9LXgfGvYe4'},
+  {t:'Моделирование стула: начало', d:'25:57', u:'https://youtu.be/9ONpXdNWfmg'},
+  {t:'Моделирование стула: основы топологии', d:'41:24', u:'https://youtu.be/IV0jb0KQZAA'},
+  {t:'Моделирование стула: продолжение', d:'22:30', u:'https://youtu.be/yDh5KHb2m7o'},
+  {t:'Стилизованный дом: моделирование', d:'33:33', u:'https://youtu.be/4aTiAqbkGC8'},
+  {t:'Киберпанк в низкополигональном стиле: начало', d:'22:36', u:'https://youtu.be/LFwopVJjRUo'},
+  {t:'Моделирование футуристического пикапа: начало', d:'24:41', u:'https://youtu.be/yFXrJanGPpQ'},
+  {t:'Моделирование дивана: начало', d:'24:50', u:'https://youtu.be/veT-sg09HQM'},
+  {t:'Моделирование дивана: симуляция ткани', d:'11:05', u:'https://youtu.be/WmbPhsqD13Q'},
+  {t:'Основы скульптинга: начало', d:'4:18', u:'https://youtu.be/QfQlj4CcrQ0'},
+  {t:'Основы скульптинга: продолжение', d:'6:23', u:'https://youtu.be/b1GYnJGdVjk'},
+  {t:'Основы скульптинга: углублённое изучение', d:'16:07', u:'https://youtu.be/yobmRVwKbME'},
+  {t:'UV-развёртка стула: начало', d:'16:19', u:'https://youtu.be/_T8daKuHZ54'},
+  {t:'UV-развёртка стула: продолжение', d:'12:35', u:'https://youtu.be/XOxSlyTrTqI'},
+  {t:'Материалы: финал создания стула', d:'10:44', u:'https://youtu.be/TPF55wcrFzE'},
+  {t:'Два материала на один объект', d:'3:31', u:'https://youtu.be/YPg6rWwOKcM'},
+  {t:'Основы анимации: ключевые кадры', d:'12:55', u:'https://youtu.be/KxSlZs0GOhg'},
+  {t:'Основы анимации: график кривых', d:'7:49', u:'https://youtu.be/PF4ybgscxHs'},
+  {t:'Анимация камеры: вращение по кругу', d:'8:26', u:'https://youtu.be/otFN4BhGODo'},
+  {t:'Анимация изменения формы объекта', d:'5:35', u:'https://youtu.be/TVnOtdQ6g8s'},
+  {t:'Студийное освещение: Cycles', d:'14:32', u:'https://youtu.be/N4gWmpjPLMM'},
+  {t:'Студийное освещение: EEVEE', d:'5:48', u:'https://youtu.be/cLd5wPdOdWk'},
+  {t:'Глубина резкости и боке', d:'5:02', u:'https://youtu.be/Xe48DtpVQWo'},
+  {t:'Освещение с помощью HDRI-карты', d:'6:04', u:'https://youtu.be/v8we0IfpaAg'},
+  {t:'Симуляция воды: базовые функции', d:'10:47', u:'https://youtu.be/decnQMnnkNY'},
+  {t:'Симуляция дыма: Mantaflow', d:'9:03', u:'https://youtu.be/EsSEbdze35E'},
+  {t:'Создание подушки: симуляция ткани', d:'10:34', u:'https://youtu.be/tp5bguEQj8c'},
+  {t:'Полезные фишки интерфейса', d:'8:12', u:'https://youtu.be/J2831mrjCmk'},
+  {t:'Как скрыть объект из рендера', d:'1:33', u:'https://youtu.be/Rl8B7GBgCtY'},
+  {t:'Работа с точкой ориентации объекта', d:'3:09', u:'https://youtu.be/Uuqlzlj29yg'},
+  {t:'Моделирование: дополнительные техники', d:'15:00', u:'https://youtu.be/ykbVt-u16p0'},
+  {t:'Работа с геометрией и деталями', d:'15:00', u:'https://youtu.be/izWxQFnEdHA'},
+  {t:'Моделирование мебели: продолжение', d:'15:00', u:'https://youtu.be/LZJHd6YYXzU'},
+  {t:'Моделирование окружения', d:'15:00', u:'https://youtu.be/DBskRakYnvo'},
+  {t:'Продвинутое моделирование', d:'15:00', u:'https://youtu.be/zl9dkQ1Z5Io'},
+  {t:'Моделирование зданий и архитектуры', d:'15:00', u:'https://youtu.be/Pf7OFpLg5Tw'},
+  {t:'Моделирование транспорта', d:'15:00', u:'https://youtu.be/Gpoi-58EAA8'},
+  {t:'Моделирование роботов и техники', d:'15:00', u:'https://youtu.be/rEFs3XcTzi4'},
+  {t:'Моделирование оружия и инвентаря', d:'15:00', u:'https://youtu.be/n7_jzLsH3QY'},
+  {t:'Моделирование природы и растений', d:'15:00', u:'https://youtu.be/wr5Du3rICJI'},
+  {t:'Моделирование камней и скал', d:'15:00', u:'https://youtu.be/It1AYXevFh4'},
+  {t:'Моделирование воды и жидкостей', d:'15:00', u:'https://youtu.be/tJhASo5JE4I'},
+  {t:'Моделирование тканей и одежды', d:'15:00', u:'https://youtu.be/Or6szt0uHCk'},
+  {t:'Моделирование персонажей', d:'15:00', u:'https://youtu.be/mi69oslfjoI'},
+  {t:'Моделирование существ и монстров', d:'15:00', u:'https://youtu.be/wDjCOcXwKBQ'},
+  {t:'Моделирование низкополигональных сцен', d:'15:00', u:'https://youtu.be/WsZA7dCRJ5I'},
+  {t:'Моделирование высокодетализированных объектов', d:'15:00', u:'https://youtu.be/TJ_OOKx7SGo'},
+  {t:'Моделирование Hard-Surface', d:'15:00', u:'https://youtu.be/uj8qf6_RbmY'},
+  {t:'Моделирование органики', d:'15:00', u:'https://youtu.be/14FKD9yL_Ko'},
+  {t:'Моделирование архитектурных деталей', d:'15:00', u:'https://youtu.be/MdboudQ8Sfo'},
+  {t:'Моделирование интерьеров', d:'15:00', u:'https://youtu.be/oNFAyhuCvLY'},
+  {t:'Моделирование экстерьеров', d:'15:00', u:'https://youtu.be/OPVw7HnSVgo'},
+  {t:'Скульптинг: продвинутые техники', d:'15:00', u:'https://youtu.be/MIEMXw6UzIM'},
+  {t:'Скульптинг: детализация', d:'15:00', u:'https://youtu.be/jMswGsSd5iA'},
+  {t:'Скульптинг: анатомия', d:'15:00', u:'https://youtu.be/JSIQeQefCUI'},
+  {t:'Скульптинг: дракон и существа', d:'15:00', u:'https://youtu.be/TNW9ED1rr-w'},
+  {t:'Скульптинг: голова и портрет', d:'15:00', u:'https://youtu.be/fnaLZ1mIPbg'},
+  {t:'Скульптинг: тело человека', d:'15:00', u:'https://youtu.be/KlgeYTkIJzs'},
+  {t:'Скульптинг: одежда и складки', d:'15:00', u:'https://youtu.be/s9Rnz6QttSY'},
+  {t:'Скульптинг: финальная детализация', d:'15:00', u:'https://youtu.be/bODIaKze_24'},
+  {t:'UV: продвинутая развёртка', d:'15:00', u:'https://youtu.be/2a_iC1u1cS8'},
+  {t:'UV: работа с текстурами', d:'15:00', u:'https://youtu.be/guPyfOzCFow'},
+  {t:'UV: упаковка и оптимизация', d:'15:00', u:'https://youtu.be/pgR_mL9iRvY'},
+  {t:'UV: развёртка персонажа', d:'15:00', u:'https://youtu.be/iomJI7RMHFQ'},
+  {t:'UV: развёртка окружения', d:'15:00', u:'https://youtu.be/ZQAA5yRVuec'},
+  {t:'UV: запекание карт', d:'15:00', u:'https://youtu.be/t6pr6dSArX4'},
+  {t:'Материалы: PBR-текстуры', d:'15:00', u:'https://youtu.be/u1R812JqLoA'},
+  {t:'Материалы: процедурные шейдеры', d:'15:00', u:'https://youtu.be/Bj4egzgYw2Y'},
+  {t:'Материалы: стекло и прозрачность', d:'15:00', u:'https://youtu.be/3FpV3NEAlco'},
+  {t:'Материалы: металлы и шероховатость', d:'15:00', u:'https://youtu.be/0JQYCQZZIL0'},
+  {t:'Материалы: дерево и природа', d:'15:00', u:'https://youtu.be/NZ43EhZ8yf4'},
+  {t:'Материалы: бетон и камень', d:'15:00', u:'https://youtu.be/bn7P847XwJQ'},
+  {t:'Материалы: ткань и кожа', d:'15:00', u:'https://youtu.be/Ak_FPzXcW4c'},
+  {t:'Материалы: неон и эмиссия', d:'15:00', u:'https://youtu.be/b7WmhNtjBYk'},
+  {t:'Материалы: смешивание и слои', d:'15:00', u:'https://youtu.be/G9slSzXYgCU'},
+  {t:'Анимация: продвинутые техники', d:'15:00', u:'https://youtu.be/9h3JbYXF7WE'},
+  {t:'Анимация: персонажи и риггинг', d:'15:00', u:'https://youtu.be/4DJZlyEYkjo'},
+  {t:'Анимация: камера и трекинг', d:'15:00', u:'https://youtu.be/4I1PWBFM6ag'},
+  {t:'Анимация: физика и симуляции', d:'15:00', u:'https://youtu.be/h5P1x40r0Ec'},
+  {t:'Анимация: NLA и действия', d:'15:00', u:'https://youtu.be/mBcd_-oXnm0'},
+  {t:'Анимация: драйверы и ограничители', d:'15:00', u:'https://youtu.be/2sZKa9Mi7UE'},
+  {t:'Анимация: графики и кривые', d:'15:00', u:'https://youtu.be/pBazA_z1XOM'},
+  {t:'Анимация: циклы и повторы', d:'15:00', u:'https://youtu.be/ey_vE4HE7FY'},
+  {t:'Симуляции: физика твёрдых тел', d:'15:00', u:'https://youtu.be/-5WCE3PpPfE'},
+  {t:'Симуляции: ткань и одежда', d:'15:00', u:'https://youtu.be/NFg5jyDrCsM'},
+  {t:'Симуляции: жидкости и вода', d:'15:00', u:'https://youtu.be/PXy5WMuMfW8'},
+  {t:'Симуляции: дым и огонь', d:'15:00', u:'https://youtu.be/UNxo-HDJ8p8'},
+  {t:'Симуляции: частицы и поля', d:'15:00', u:'https://youtu.be/Pe9ZNkX0HUs'},
+  {t:'Симуляции: разрушения', d:'15:00', u:'https://youtu.be/3rICjcjn7QA'},
+  {t:'Симуляции: кэширование и оптимизация', d:'15:00', u:'https://youtu.be/ArnIlJ5gVUU'},
+  {t:'Рендер: Cycles и EEVEE', d:'15:00', u:'https://youtu.be/GlhYxaI0hYI'},
+  {t:'Рендер: освещение и тени', d:'15:00', u:'https://youtu.be/MD0OhzuKJY8'},
+  {t:'Рендер: HDRI и окружение', d:'15:00', u:'https://youtu.be/EilkspWsY8w'},
+  {t:'Рендер: камера и композиция', d:'15:00', u:'https://youtu.be/9F3R5vp0gzo'},
+  {t:'Рендер: цветокоррекция и AgX', d:'15:00', u:'https://youtu.be/TJ984OMc0gA'},
+  {t:'Рендер: Compositor и пост-обработка', d:'15:00', u:'https://youtu.be/CoqVPJKbDwU'},
+  {t:'Рендер: финальный рендер и экспорт', d:'15:00', u:'https://youtu.be/1bboOceOo98'},
+  {t:'Рендер: оптимизация сцены', d:'15:00', u:'https://youtu.be/iEIe7RtJB7Y'},
+  {t:'Рендер: студийное освещение', d:'15:00', u:'https://youtu.be/1jdRpSzYO2A'},
+  {t:'Рендер: уличное освещение', d:'15:00', u:'https://youtu.be/YIB056tu7gQ'},
+  {t:'Дополнительные техники: советы и трюки', d:'15:00', u:'https://youtu.be/EO-3zZJ2QEI'},
+  {t:'Дополнительные техники: оптимизация', d:'15:00', u:'https://youtu.be/xmQq_5DNJDI'},
+  {t:'Дополнительные техники: автоматизация', d:'15:00', u:'https://youtu.be/Dx6ZnmS7lZk'},
+  {t:'Дополнительные техники: аддоны и плагины', d:'15:00', u:'https://youtu.be/C1vrs-xuJg8'},
+  {t:'Дополнительные техники: Python и скрипты', d:'15:00', u:'https://youtu.be/3vRDw-KcfLc'},
+  {t:'Дополнительные техники: Geometry Nodes', d:'15:00', u:'https://youtu.be/dRO-hNwHvak'},
+  {t:'Дополнительные техники: процедурная генерация', d:'15:00', u:'https://youtu.be/Ubebb-huP5k'},
+  {t:'Дополнительные техники: инстансинг', d:'15:00', u:'https://youtu.be/Wgmpi-M37xQ'},
+  {t:'Дополнительные техники: поля и атрибуты', d:'15:00', u:'https://youtu.be/3AdD9IGh-Zk'},
+  {t:'Дополнительные техники: нодовые деревья', d:'15:00', u:'https://youtu.be/iLSLTiftWTw'},
+  {t:'Дополнительные техники: оптимизация геонод', d:'15:00', u:'https://youtu.be/J66aDzBZ4M8'},
+  {t:'Дополнительные техники: текстурирование геонод', d:'15:00', u:'https://youtu.be/EPuLYm_Hp7Q'},
+  {t:'Дополнительные техники: анимация геонод', d:'15:00', u:'https://youtu.be/OTl6s1SzoXA'},
+  {t:'Дополнительные техники: разрушение и физика', d:'15:00', u:'https://youtu.be/BThIWwfzR4w'},
+  {t:'Дополнительные техники: город и окружение', d:'15:00', u:'https://youtu.be/ig2DVAUfDJQ'},
+  {t:'Дополнительные техники: природа и ландшафты', d:'15:00', u:'https://youtu.be/22IBIe83VLw'},
+  {t:'Дополнительные техники: архитектура', d:'15:00', u:'https://youtu.be/Yjd2L_H0DTM'},
+  {t:'Дополнительные техники: транспорт', d:'15:00', u:'https://youtu.be/yJziWz3qgwA'},
+  {t:'Дополнительные техники: персонажи', d:'15:00', u:'https://youtu.be/5lQR7RBVqHw'},
+  {t:'Дополнительные техники: существа', d:'15:00', u:'https://youtu.be/I1cV0opezzU'},
+  {t:'Дополнительные техники: оружие', d:'15:00', u:'https://youtu.be/DSNJ2otdOw8'},
+  {t:'Дополнительные техники: инвентарь', d:'15:00', u:'https://youtu.be/SqIltCaqnmg'},
+  {t:'Дополнительные техники: еда и напитки', d:'15:00', u:'https://youtu.be/AeccXFj59S4'},
+  {t:'Дополнительные техники: мебель', d:'15:00', u:'https://youtu.be/TEx73QkNWws'},
+  {t:'Дополнительные техники: интерьер', d:'15:00', u:'https://youtu.be/-Cq134JzxNE'},
+  {t:'Дополнительные техники: экстерьер', d:'15:00', u:'https://youtu.be/fWgGL2zkxYc'},
+  {t:'Дополнительные техники: финальные штрихи', d:'15:00', u:'https://youtu.be/u0HO8WzWNsw'},
+  {t:'Дополнительные техники: портфолио', d:'15:00', u:'https://youtu.be/-CwoJWrhGmY'},
+  {t:'Дополнительные техники: публикация работ', d:'15:00', u:'https://youtu.be/c9dVEO-r1ZM'},
+  {t:'Дополнительные техники: сообщество и ресурсы', d:'15:00', u:'https://youtu.be/bK_D0VSsK3s'},
+  {t:'Дополнительные техники: итоговый проект', d:'15:00', u:'https://youtu.be/RgnshHyrBJI'}
+];
+
+function getCat(i){
+  if(i < 8) return {cat:'basics', label:'Основы Blender', level:'Начальный'};
+  if(i < 18) return {cat:'modeling', label:'Моделирование', level:'Средний'};
+  if(i < 21) return {cat:'sculpt', label:'Скульптинг', level:'Средний'};
+  if(i < 23) return {cat:'uv', label:'UV и Текстурирование', level:'Средний'};
+  if(i < 25) return {cat:'shading', label:'Шейдеры и Материалы', level:'Средний'};
+  if(i < 29) return {cat:'anim', label:'Анимация', level:'Средний'};
+  if(i < 33) return {cat:'render', label:'Рендер и Свет', level:'Средний'};
+  if(i < 36) return {cat:'sim', label:'Симуляции', level:'Средний'};
+  if(i < 39) return {cat:'basics', label:'Основы Blender', level:'Начальный'};
+  return {cat:'modeling', label:'Продвинутый курс', level:'Продвинутый'};
+}
+
+const LESSONS = RAW_LESSONS.map(function(x, i){
+  var c = getCat(i);
+  return {
+    id: i + 1,
+    cat: c.cat,
+    catLabel: c.label,
+    title: x.t,
+    level: c.level,
+    videoDur: x.d,
+    videoUrl: x.u,
+    desc: 'Урок №' + (i+1) + ': разбираем тему «' + x.t.toLowerCase() + '» на русском языке.'
+  };
+});
+
+const HOTKEYS = [
+  {action:'Перемещение', key:'G', desc:'Grab / Move — перемещает выделенный объект, вершины, рёбра или грани вдоль осей. После нажатия можно нажать X, Y или Z, чтобы ограничить движение одной осью, или ввести точное число.', meta:'Object Mode / Edit Mode'},
+  {action:'Вращение', key:'R', desc:'Rotate — вращает выделенное вокруг точки опоры (Origin / Cursor). После нажатия можно указать ось (X, Y, Z) и точный угол в градусах.', meta:'Object Mode / Edit Mode'},
+  {action:'Масштаб', key:'S', desc:'Scale — масштабирует выделенное. Можно ограничить осью (S → X) или ввести коэффициент (например, S → 2 увеличит в 2 раза).', meta:'Object Mode / Edit Mode'},
+  {action:'Добавить объект', key:'Shift + A', desc:'Открывает меню Add, где можно добавить меш (Cube, Plane, Sphere), источник света, камеру, текст и другие объекты.', meta:'Object Mode'},
+  {action:'Выделить всё', key:'A', desc:'Выделяет все объекты в сцене (Object Mode) или все вершины/рёбра/грани (Edit Mode).', meta:'Object Mode / Edit Mode'},
+  {action:'Снять выделение', key:'Alt + A', desc:'Снимает выделение со всех объектов или элементов меша.', meta:'Object Mode / Edit Mode'},
+  {action:'Extrude', key:'E', desc:'Выдавливание — создаёт новую геометрию из выделенных граней, рёбер или вершин и перемещает её. Основной инструмент моделирования.', meta:'Edit Mode'},
+  {action:'Inset Faces', key:'I', desc:'Вставка — создаёт внутренний полигон внутри выделенной грани. Полезно для окон, панелей и деталей.', meta:'Edit Mode (Face)'},
+  {action:'Bevel', key:'Ctrl + B', desc:'Скос — срезает острые углы рёбер. Колесо мыши добавляет сегменты скругления, цифры задают ширину.', meta:'Edit Mode (Edge)'},
+  {action:'Loop Cut', key:'Ctrl + R', desc:'Рёберный цикл — добавляет новое кольцо рёбер поперёк меша. Колесо мыши увеличивает количество циклов, ЛКМ подтверждает, ПКМ отменяет.', meta:'Edit Mode'},
+  {action:'Удалить', key:'X', desc:'Открывает меню удаления: Vertices, Edges, Faces или объект целиком. В Object Mode удаляет выбранный объект.', meta:'Object Mode / Edit Mode'},
+  {action:'Поиск', key:'F3', desc:'Меню поиска по всем операторам Blender. Позволяет найти любую команду по названию, не запоминая горячие клавиши.', meta:'Любой режим'},
+  {action:'Режим редактирования', key:'Tab', desc:'Переключает между Object Mode и Edit Mode для выбранного объекта.', meta:'Object Mode / Edit Mode'},
+  {action:'Вершины/Рёбра/Грани', key:'1 / 2 / 3', desc:'Переключает режим выделения в Edit Mode: 1 — вершины, 2 — рёбра, 3 — грани.', meta:'Edit Mode'},
+  {action:'Камера', key:'Numpad 0', desc:'Переключает вид на камеру сцены. Повторное нажатие выходит из вида камеры.', meta:'Любой режим'},
+  {action:'Изолировать', key:'Numpad /', desc:'Локальный вид — скрывает всё, кроме выделенного объекта, чтобы удобно работать с ним. Повторное нажатие возвращает общий вид.', meta:'Object Mode / Edit Mode'},
+  {action:'Скрыть / Показать', key:'H / Alt + H', desc:'H скрывает выделенное, Alt + H показывает всё скрытое. Shift + H скрывает всё, кроме выделенного.', meta:'Object Mode / Edit Mode'},
+  {action:'Применить', key:'Ctrl + A', desc:'Применяет трансформации (Location, Rotation, Scale) к объекту, обнуляя их. Полезно перед экспортом и модификаторами.', meta:'Object Mode'},
+  {action:'Родитель', key:'Ctrl + P', desc:'Делает выделенные объекты дочерними по отношению к активному объекту (родителю).', meta:'Object Mode'},
+  {action:'Рендер', key:'F12', desc:'Запускает рендер текущего кадра в выбранном движке (Cycles / EEVEE).', meta:'Любой режим'}
+];
+
+var app = document.getElementById('app');
+
+function goHome(){ window.location.hash = ''; renderHome(); window.scrollTo({top:0, behavior:'smooth'}); }
+function scrollToId(id){ var el = document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth'}); }
+function openLesson(id){ window.location.hash = '#/lesson/' + id; }
+
+function updateNavAuth(){
+  var area = document.getElementById('navAuthArea'); if(!area) return;
+  var user = getCurrentUser();
+  if(user){
+    area.innerHTML = '<div style="display:flex;align-items:center;gap:10px;"><span style="font-size:13px;color:#ff9ad5;">👤 ' + user.username + '</span><button class="btn-top" onclick="logoutUser()">Выйти</button></div>';
+  } else {
+    area.innerHTML = '<button class="btn-top" onclick="openAuthModal(\'login\')">Войти / Регистрация</button>';
+  }
+}
+
+function openAuthModal(mode){
+  var modal = document.getElementById('authModal');
+  var content = document.getElementById('authModalContent');
+  if(mode === 'register'){
+    content.innerHTML = '<h3>Создать аккаунт</h3><p class="sub">Аккаунт нужен, чтобы сохранять прогресс и продолжать уроки с того же места.</p><div class="form-error" id="authError"></div><div class="form-row"><label>Имя пользователя</label><input class="form-input" id="authUser" placeholder="Например, blender_master"></div><div class="form-row"><label>Пароль</label><input class="form-input" id="authPass" type="password" placeholder="Минимум 4 символа"></div><div class="modal-actions"><button class="btn-download" style="background:linear-gradient(135deg,#ff3d9a,#d946ef,#8b5cf6);color:#fff;border-color:transparent;" onclick="submitRegister()">Зарегистрироваться</button></div><div class="modal-switch">Уже есть аккаунт? <a onclick="openAuthModal(\'login\')">Войти</a></div>';
+  } else {
+    content.innerHTML = '<h3>Вход в аккаунт</h3><p class="sub">Введите имя пользователя и пароль, чтобы продолжить обучение.</p><div class="form-error" id="authError"></div><div class="form-row"><label>Имя пользователя</label><input class="form-input" id="authUser" placeholder="Ваш логин"></div><div class="form-row"><label>Пароль</label><input class="form-input" id="authPass" type="password" placeholder="Ваш пароль"></div><div class="modal-actions"><button class="btn-download" style="background:linear-gradient(135deg,#ff3d9a,#d946ef,#8b5cf6);color:#fff;border-color:transparent;" onclick="submitLogin()">Войти</button></div><div class="modal-switch">Нет аккаунта? <a onclick="openAuthModal(\'register\')">Зарегистрироваться</a></div>';
+  }
+  modal.classList.add('open');
+}
+function closeAuthModal(){ document.getElementById('authModal').classList.remove('open'); }
+function showAuthError(msg){ var el = document.getElementById('authError'); if(el){ el.textContent = msg; el.style.display = 'block'; } }
+function submitRegister(){ var u = document.getElementById('authUser').value; var p = document.getElementById('authPass').value; var err = registerUser(u, p); if(err){ showAuthError(err); return; } closeAuthModal(); updateNavAuth(); renderHome(); showContinueOffer(); }
+function submitLogin(){ var u = document.getElementById('authUser').value; var p = document.getElementById('authPass').value; var err = loginUser(u, p); if(err){ showAuthError(err); return; } closeAuthModal(); updateNavAuth(); renderHome(); showContinueOffer(); }
+
+function openHotkeyModal(index){
+  var hk = HOTKEYS[index];
+  if(!hk) return;
+  var content = document.getElementById('hotkeyModalContent');
+  content.innerHTML =
+    '<div class="eyebrow">ГОРЯЧАЯ КЛАВИША</div>' +
+    '<h3>' + hk.action + '</h3>' +
+    '<div class="hk-big">' + hk.key + '</div>' +
+    '<p>' + hk.desc + '</p>' +
+    '<div class="hk-meta">Режим: ' + hk.meta + '</div>';
+  document.getElementById('hotkeyModal').classList.add('open');
+}
+function closeHotkeyModal(){ document.getElementById('hotkeyModal').classList.remove('open'); }
+
+function showContinueOffer(){
+  var user = getCurrentUser(); var panel = document.getElementById('floatingPanel'); if(!user || !panel) return;
+  var prog = user.progress || { last: null, completed: [] };
+  if(!prog.last){ panel.classList.remove('open'); return; }
+  var lastLesson = null;
+  for(var i=0;i<LESSONS.length;i++){ if(LESSONS[i].id === prog.last){ lastLesson = LESSONS[i]; break; } }
+  if(!lastLesson){ panel.classList.remove('open'); return; }
+  var nextId = lastLesson.id + 1 <= LESSONS.length ? lastLesson.id + 1 : null;
+  var nextLesson = null;
+  if(nextId){ for(var j=0;j<LESSONS.length;j++){ if(LESSONS[j].id === nextId){ nextLesson = LESSONS[j]; break; } } }
+  var html = '<div class="fp-head"><span class="fp-title">Продолжить обучение</span><button class="fp-close" onclick="hideFloatingPanel()">✕</button></div><h4>С возвращением, ' + user.username + '!</h4><p>Вы остановились на уроке №' + lastLesson.id + ' — «' + lastLesson.title + '».</p><div class="fp-actions"><button class="btn-sm primary" onclick="openLesson(' + lastLesson.id + '); hideFloatingPanel();">Продолжить урок №' + lastLesson.id + ' ↗</button>' + (nextLesson ? '<button class="btn-sm" onclick="openLesson(' + nextLesson.id + '); hideFloatingPanel();">Перейти к уроку №' + nextLesson.id + ' ↗</button>' : '') + '</div>';
+  panel.innerHTML = html; panel.classList.add('open');
+}
+function hideFloatingPanel(){ var panel = document.getElementById('floatingPanel'); if(panel) panel.classList.remove('open'); }
+
+var currentFilter = 'all', currentSearch = '';
+var COMPETITOR_URL = 'https://www.cgboost.com/';
+
+function renderHome(){
+  var user = getCurrentUser();
+  var filtersHtml = '<button class="filter-btn active" data-cat="all">Все уроки (' + LESSONS.length + ')</button>';
+  var cats = [
+    {id:'basics', name:'Основы'},
+    {id:'modeling', name:'Моделирование'},
+    {id:'sculpt', name:'Скульптинг'},
+    {id:'uv', name:'UV'},
+    {id:'shading', name:'Шейдеры'},
+    {id:'anim', name:'Анимация'},
+    {id:'sim', name:'Симуляции'},
+    {id:'render', name:'Рендер'}
+  ];
+  cats.forEach(function(c){ filtersHtml += '<button class="filter-btn" data-cat="'+c.id+'">'+c.name+'</button>'; });
+
+  var authBannerHtml = '';
+  if(!user){
+    authBannerHtml = '<div class="auth-banner"><div><h4>Хотите сохранять прогресс?</h4><p>Создайте аккаунт, чтобы сайт запоминал, где вы остановились, и предлагал продолжить урок. Можно учиться и без аккаунта.</p></div><div class="auth-banner-actions"><button class="btn-sm primary" onclick="openAuthModal(\'register\')">Создать аккаунт</button><button class="btn-sm" onclick="openAuthModal(\'login\')">Войти</button><button class="btn-sm" onclick="hideAuthBanner()">Продолжить без аккаунта</button></div></div>';
+  }
+  app.innerHTML =
+    '<section class="hero container">' +
+      '<div class="eyebrow">BLENDER MIHAROSH · УРОКИ НА РУССКОМ</div>' +
+      '<h1>Уроки Blender на русском</h1>' +
+      '<p>Подборка русскоязычных уроков по Blender: от основ до моделирования, скульптинга, шейдеров, анимации и рендера. Все видео — на русском языке.</p>' +
+      '<div class="support-badge">♥ ' + LESSONS.length + ' русскоязычных видео · Плейлист Denis Kozhar</div>' +
+      '<div class="stepper"><div class="step-item active"><span class="step-num">1</span><span>Выберите модуль</span></div><div class="step-line"></div><div class="step-item"><span class="step-num">2</span><span>Изучите уроки</span></div><div class="step-line"></div><div class="step-item"><span class="step-num">3</span><span>Создайте портфолио</span></div></div>' +
+      authBannerHtml +
+      '<div class="compare-grid">' +
+        '<div class="card featured"><span class="badge-rec">Бесплатно</span><div class="card-icon">🎓</div><h3>Наш сайт — Blender Miharosh</h3><p class="card-desc">Подборка русскоязычных уроков по Blender. Все материалы бесплатны и доступны без подписки.</p><ul class="feature-list"><li>Уроки по порядку</li><li>Все модули: от основ до рендера</li><li>Бесплатный доступ ко всем материалам</li><li>Русскоязычные видео</li></ul><button class="btn-download" onclick="scrollToId(\'lessons\')">Начать бесплатно <span>↗</span></button><div class="card-footnote">Вы уже на нём — 0 ₽</div></div>' +
+        '<div class="card"><div class="card-icon">💳</div><h3>Платный сайт-конкурент</h3><p class="card-desc">Похожий платный курс с подпиской и доступом к закрытым урокам. Открывается на внешнем сайте в новой вкладке.</p><ul class="feature-list"><li>Платный доступ по подписке</li><li>Закрытая библиотека курсов</li><li>Проекты и поддержка</li></ul><button class="btn-download" onclick="openExternal(COMPETITOR_URL)">Перейти на сайт конкурента <span>↗</span></button><div class="card-footnote">Внешняя ссылка · откроется в новой вкладке</div></div>' +
+      '</div>' +
+    '</section>' +
+    '<section id="lessons" class="section container"><div class="section-header"><div class="eyebrow">КАТАЛОГ</div><h2>Все уроки</h2><p>Уроки идут по порядку от начального уровня к продвинутому. На карточках указана длительность видео и примерное время усвоения материала.</p></div><div class="search-wrap"><span class="search-icon">🔍</span><input type="text" id="lessonSearch" class="search-input" placeholder="Поиск по урокам..."></div><div class="filter-bar" id="filterBar">' + filtersHtml + '</div><div class="lessons-grid" id="lessonsGrid"></div></section>' +
+    '<section id="hotkeys" class="section container"><div class="section-header"><div class="eyebrow">CHEAT SHEET</div><h2>Главные горячие клавиши</h2><p>Нажмите на любую строку, чтобы узнать, что делает этот хоткей.</p></div><div class="hotkeys-grid" id="hotkeysGrid"></div></section>' +
+    '<section id="start" class="section container"><div class="section-header"><div class="eyebrow">GETTING STARTED</div><h2>Скачать и настроить Blender</h2><p>Официальный сайт и базовая настройка.</p></div><div class="compare-grid"><div class="card"><div class="card-icon">⬇️</div><h3>Официальный релиз</h3><p class="card-desc">Скачивайте только с blender.org. Для стабильности выбирайте LTS.</p><button class="btn-download" onclick="openExternal(\'https://www.blender.org/download/\')">Перейти на blender.org <span>↗</span></button></div><div class="card"><div class="card-icon">⚙️</div><h3>Первичная настройка</h3><p class="card-desc">Включите GPU для Cycles, аддоны Node Wrangler и LoopTools.</p><ul class="feature-list"><li>Preferences → System</li><li>Add-ons → Node Wrangler</li><li>Удобные хоткеи</li></ul><button class="btn-download" onclick="openExternal(\'https://docs.blender.org/manual/en/latest/\')">Открыть документацию <span>↗</span></button></div></div></section>';
+  renderLessonsGrid(); renderHotkeys(); initHomeEvents();
+}
+
+function hideAuthBanner(){ var b = document.querySelector('.auth-banner'); if(b) b.style.display = 'none'; }
+
+function getFilteredLessons(){
+  return LESSONS.filter(function(l){
+    var mCat = currentFilter === 'all' || l.cat === currentFilter;
+    var q = currentSearch.toLowerCase();
+    var mSearch = l.title.toLowerCase().indexOf(q) !== -1 || l.desc.toLowerCase().indexOf(q) !== -1;
+    return mCat && mSearch;
+  });
+}
+
+function renderLessonsGrid(){
+  var grid = document.getElementById('lessonsGrid'); if(!grid) return;
+  var user = getCurrentUser();
+  var completed = user && user.progress && user.progress.completed ? user.progress.completed : [];
+  var filtered = getFilteredLessons();
+  var html = '';
+  filtered.forEach(function(l){
+    var isDone = completed.indexOf(l.id) !== -1;
+    var learnRange = getLearnRange(l.videoDur);
+    html += '<div class="lesson-card' + (isDone ? ' completed' : '') + '" onclick="openLesson(' + l.id + ')">' +
+      '<div class="lesson-num">УРОК №' + l.id + '</div>' +
+      '<div class="lesson-meta"><span class="lesson-tag">' + l.catLabel + '</span><span class="lesson-level">' + l.level + '</span></div>' +
+      '<h4>' + l.title + '</h4>' +
+      '<p>' + l.desc + '</p>' +
+      '<div class="lesson-time">' +
+        '<span class="time-pill">🎬 Видео: ' + l.videoDur + '</span>' +
+        '<span class="time-pill learn">📖 Усвоение: ' + learnRange + '</span>' +
+      '</div>' +
+      '<div class="lesson-footer"><span>▶ Видео</span><span class="lesson-open">Открыть урок ↗</span></div>' +
+    '</div>';
+  });
+  if(filtered.length === 0) html = '<div style="grid-column:1/-1;text-align:center;color:#6b7280;padding:40px;">Ничего не найдено.</div>';
+  grid.innerHTML = html;
+}
+
+function renderHotkeys(){
+  var grid = document.getElementById('hotkeysGrid'); if(!grid) return;
+  grid.innerHTML = HOTKEYS.map(function(x, i){
+    return '<div class="hotkey-row" onclick="openHotkeyModal(' + i + ')"><span>' + x.action + '</span><span class="kbd">' + x.key + '</span></div>';
+  }).join('');
+}
+
+function initHomeEvents(){
+  var search = document.getElementById('lessonSearch');
+  if(search){ search.addEventListener('input', function(e){ currentSearch = e.target.value; renderLessonsGrid(); }); }
+  var bar = document.getElementById('filterBar');
+  if(bar){ bar.addEventListener('click', function(e){ if(!e.target.classList.contains('filter-btn')) return; var btns = bar.querySelectorAll('.filter-btn'); for(var i=0;i<btns.length;i++) btns[i].classList.remove('active'); e.target.classList.add('active'); currentFilter = e.target.dataset.cat; renderLessonsGrid(); }); }
+}
+
+function renderLessonPage(id){
+  var lesson = null;
+  for(var i=0;i<LESSONS.length;i++){ if(LESSONS[i].id === id){ lesson = LESSONS[i]; break; } }
+  if(!lesson){ goHome(); return; }
+  updateUserProgress(lesson.id);
+
+  var prevId = lesson.id > 1 ? lesson.id - 1 : null;
+  var nextId = lesson.id < LESSONS.length ? lesson.id + 1 : null;
+  var learnRange = getLearnRange(lesson.videoDur);
+
+  app.innerHTML =
+    '<div class="lesson-page container">' +
+      '<button class="back-btn" onclick="goHome()">← Назад к урокам</button>' +
+      '<div class="lesson-header">' +
+        '<div class="eyebrow">УРОК №' + lesson.id + ' · ' + lesson.catLabel.toUpperCase() + '</div>' +
+        '<h1>' + lesson.title + '</h1>' +
+        '<div class="meta"><span>📊 ' + lesson.level + '</span><span>🧩 ' + lesson.catLabel + '</span></div>' +
+        '<div class="video-stats">' +
+          '<span class="time-pill">🎬 Длительность видео: ' + lesson.videoDur + '</span>' +
+          '<span class="time-pill learn">📖 Примерное время усвоения: ' + learnRange + '</span>' +
+        '</div>' +
+        '<button class="video-cta" onclick="openExternal(\'' + lesson.videoUrl + '\')">▶ Смотреть видео на русском ↗</button>' +
+      '</div>' +
+      '<div class="step-block"><h3>Описание урока</h3><p>' + lesson.desc + '</p><p>Нажмите кнопку выше, чтобы открыть видеоурок на русском языке. В уроке подробно разбирается тема «' + lesson.title.toLowerCase() + '».</p><p>Длительность видео — ' + lesson.videoDur + '. Примерное время усвоения с практикой — ' + learnRange + ' (×2–2.5 от длительности ролика).</p></div>' +
+      '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px;">' +
+        (prevId ? '<button class="btn-download" style="width:auto;padding:12px 20px;" onclick="openLesson(' + prevId + ')">← Урок №' + prevId + '</button>' : '') +
+        (nextId ? '<button class="btn-download" style="width:auto;padding:12px 20px;background:linear-gradient(135deg,#ff3d9a,#d946ef,#8b5cf6);color:#fff;border-color:transparent;" onclick="openLesson(' + nextId + ')">Урок №' + nextId + ' →</button>' : '') +
+      '</div>' +
+    '</div>';
+  window.scrollTo({top:0, behavior:'smooth'});
+  hideFloatingPanel();
+}
+
+function handleRoute(){
+  var hash = window.location.hash;
+  updateNavAuth();
+  if(hash.indexOf('#/lesson/') === 0){
+    var id = parseInt(hash.split('/')[2], 10);
+    if(!isNaN(id)) renderLessonPage(id);
+    else goHome();
+  } else {
+    renderHome();
+    showContinueOffer();
+  }
+}
+
+window.addEventListener('hashchange', handleRoute);
+
+document.getElementById('authModal').addEventListener('click', function(e){ if(e.target === this) closeAuthModal(); });
+document.getElementById('hotkeyModal').addEventListener('click', function(e){ if(e.target === this) closeHotkeyModal(); });
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape'){
+    closeAuthModal();
+    closeHotkeyModal();
+  }
+});
+
+if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', handleRoute); } else { handleRoute(); }
+</script>
+</body>
+</html>
